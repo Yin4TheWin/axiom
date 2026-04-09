@@ -1,10 +1,10 @@
-package com.algordle.api;
+package com.algordle;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ApiApplicationTests {
+class AlgordleApplicationTests {
 
 	@Test
 	void contextLoads() {
