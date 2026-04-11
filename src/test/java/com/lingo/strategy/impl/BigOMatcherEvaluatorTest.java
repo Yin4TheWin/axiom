@@ -52,7 +52,7 @@ class BigOMatcherEvaluatorTest {
 
         // Assert
         assertTrue(result.isWin());
-        assertEquals("correct", result.getEvaluation().get("Complexity"));
+        assertEquals("correct", result.getEvaluation().get("Time Complexity"));
         assertEquals("correct", result.getEvaluation().get("Name"));
     }
 
@@ -68,15 +68,15 @@ class BigOMatcherEvaluatorTest {
 
         // Assert
         assertTrue(result.isWin());
-        assertEquals("correct", result.getEvaluation().get("Complexity"));
+        assertEquals("correct", result.getEvaluation().get("Time Complexity"));
     }
 
     // ============ evaluate - Complexity Mismatch Tests ============
 
     @Test
-    @DisplayName("evaluate should return 'faster' when guess complexity is slower than target")
-    void testEvaluateComplexityFaster() {
-        // Setup: Target is O(n), Guess is O(n^2) - guess is slower, so hint is "faster"
+    @DisplayName("evaluate should return 'lower' when guess complexity is higher than target")
+    void testEvaluateComplexitylower() {
+        // Setup: Target is O(n), Guess is O(n^2) - guess is higher, so hint is "lower"
         targetGame = createGameEntity("linear", "O(n)", "LinearSearch");
         guessGame = createGameEntity("quadratic", "O(n^2)", "BubbleSort");
 
@@ -85,13 +85,13 @@ class BigOMatcherEvaluatorTest {
 
         // Assert
         assertFalse(result.isWin());
-        assertEquals("faster", result.getEvaluation().get("Complexity"));
+        assertEquals("lower", result.getEvaluation().get("Time Complexity"));
     }
 
     @Test
-    @DisplayName("evaluate should return 'slower' when guess complexity is faster than target")
-    void testEvaluateComplexitySlower() {
-        // Setup: Target is O(n^2), Guess is O(log n) - guess is faster, so hint is "slower"
+    @DisplayName("evaluate should return 'higher' when guess complexity is lower than target")
+    void testEvaluateComplexityhigher() {
+        // Setup: Target is O(n^2), Guess is O(log n) - guess is lower, so hint is "higher"
         targetGame = createGameEntity("quadratic", "O(n^2)", "BubbleSort");
         guessGame = createGameEntity("logarithmic", "O(log n)", "BinarySearch");
 
@@ -100,7 +100,7 @@ class BigOMatcherEvaluatorTest {
 
         // Assert
         assertFalse(result.isWin());
-        assertEquals("slower", result.getEvaluation().get("Complexity"));
+        assertEquals("higher", result.getEvaluation().get("Time Complexity"));
     }
 
     // ============ evaluate - Non-Complexity Mismatch Tests ============
@@ -117,7 +117,7 @@ class BigOMatcherEvaluatorTest {
 
         // Assert
         assertFalse(result.isWin());
-        assertEquals("correct", result.getEvaluation().get("Complexity"));
+        assertEquals("correct", result.getEvaluation().get("Time Complexity"));
         assertEquals("incorrect", result.getEvaluation().get("Type"));
     }
 
@@ -135,7 +135,7 @@ class BigOMatcherEvaluatorTest {
 
         // Assert
         assertFalse(result.isWin());
-        assertEquals("incorrect", result.getEvaluation().get("Complexity"));
+        assertEquals("incorrect", result.getEvaluation().get("Time Complexity"));
     }
 
     // ============ evaluate - Missing Target Attribute Tests ============
@@ -145,10 +145,10 @@ class BigOMatcherEvaluatorTest {
     void testEvaluateWithMissingTargetAttribute() {
         // Setup
         Map<String, String> targetAttrs = new HashMap<>();
-        targetAttrs.put("Complexity", "O(n)");
+        targetAttrs.put("Time Complexity", "O(n)");
 
         Map<String, String> guessAttrs = new HashMap<>();
-        guessAttrs.put("Complexity", "O(n)");
+        guessAttrs.put("Time Complexity", "O(n)");
         guessAttrs.put("ExtraAttribute", "someValue");
 
         targetGame = mock(GameEntity.class);
@@ -180,15 +180,15 @@ class BigOMatcherEvaluatorTest {
         GuessResult result = evaluator.evaluate(guessRequest, targetGame, guessGame);
 
         // Assert - Whitespace differences cause the raw equalsIgnoreCase to fail, 
-        // but getRank normalizes them, so they compare as equal speed -> "slower"
+        // but getRank normalizes them, so they compare as equal complexity -> "incorrect"
         assertFalse(result.isWin());
-        assertEquals("slower", result.getEvaluation().get("Complexity"));
+        assertEquals("incorrect", result.getEvaluation().get("Time Complexity"));
     }
 
     // ============ evaluate - All Complexity Levels Tests ============
 
     @Test
-    @DisplayName("evaluate should correctly rank O(1) as faster than all others")
+    @DisplayName("evaluate should correctly rank O(1) as lower than all others")
     void testEvaluateConstantVsLinear() {
         targetGame = createGameEntity("constant", "O(1)", "Lookup");
         guessGame = createGameEntity("linear", "O(n)", "LinearSearch");
@@ -196,7 +196,7 @@ class BigOMatcherEvaluatorTest {
         GuessResult result = evaluator.evaluate(guessRequest, targetGame, guessGame);
 
         assertFalse(result.isWin());
-        assertEquals("faster", result.getEvaluation().get("Complexity"));
+        assertEquals("lower", result.getEvaluation().get("Time Complexity"));
     }
 
     @Test
@@ -208,7 +208,7 @@ class BigOMatcherEvaluatorTest {
         GuessResult result = evaluator.evaluate(guessRequest, targetGame, guessGame);
 
         assertFalse(result.isWin());
-        assertEquals("slower", result.getEvaluation().get("Complexity"));
+        assertEquals("higher", result.getEvaluation().get("Time Complexity"));
     }
 
     // ============ evaluate - Result Object Tests ============
@@ -232,10 +232,10 @@ class BigOMatcherEvaluatorTest {
     void testEvaluateResultUsesGameIdAsFallback() {
         // Setup
         Map<String, String> targetAttrs = new HashMap<>();
-        targetAttrs.put("Complexity", "O(n)");
+        targetAttrs.put("Time Complexity", "O(n)");
 
         Map<String, String> guessAttrs = new HashMap<>();
-        guessAttrs.put("Complexity", "O(n)");
+        guessAttrs.put("Time Complexity", "O(n)");
 
         targetGame = mock(GameEntity.class);
         when(targetGame.getAttributes()).thenReturn(targetAttrs);
@@ -259,7 +259,7 @@ class BigOMatcherEvaluatorTest {
     private GameEntity createGameEntity(String type, String complexity, String name) {
         Map<String, String> attributes = new HashMap<>();
         attributes.put("Type", type);
-        attributes.put("Complexity", complexity);
+        attributes.put("Time Complexity", complexity);
         attributes.put("Name", name);
 
         GameEntity game = mock(GameEntity.class);

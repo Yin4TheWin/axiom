@@ -1,21 +1,16 @@
 package com.lingo.strategy.impl;
 
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Component;
 
-import com.lingo.dto.GuessRequest;
-import com.lingo.dto.GuessResult;
-import com.lingo.model.GameEntity;
-import com.lingo.strategy.GameEvaluator;
-
 @Component
-public class BigOMatcherEvaluator implements GameEvaluator {
+public class BigOMatcherEvaluator extends HigherLowerGenericEvaluator {
 
-    // Ranked from fastest/most efficient (index 0) to slowest/least efficient.
     private static final List<String> COMPLEXITY_RANKS = Arrays.asList(
             "O(1)", 
             "O(log n)", 
@@ -29,63 +24,28 @@ public class BigOMatcherEvaluator implements GameEvaluator {
 
     @Override
     public int getGameType() {
-        return 1; // ID for Big-O Matcher
+        return 1;
     }
 
     @Override
-    public GuessResult evaluate(GuessRequest request, GameEntity target, GameEntity guess) {
-        Map<String, String> evaluations = new HashMap<>();
-        boolean isWin = true;
+    protected Map<String, Comparator<String>> getAttributeComparators() {
+        Map<String, Comparator<String>> comparators = new HashMap<>();
+        
+        Comparator<String> complexityComparator = (targetVal, guessVal) -> {
+            int targetRank = getRank(targetVal);
+            int guessRank = getRank(guessVal);
+            
+            // If unrecognized, returning 0 triggers an 'incorrect' default evaluation
+            if (targetRank == -1 || guessRank == -1) return 0;
+            
+            return Integer.compare(targetRank, guessRank);
+        };
 
-        Map<String, String> targetAttrs = target.getAttributes();
-        Map<String, String> guessAttrs = guess.getAttributes();
-
-        for (Map.Entry<String, String> entry : guessAttrs.entrySet()) {
-            String key = entry.getKey();
-            String guessVal = entry.getValue();
-            String targetVal = targetAttrs.get(key);
-
-            if (targetVal == null) continue;
-
-            if (targetVal.equalsIgnoreCase(guessVal)) {
-                evaluations.put(key, "correct"); // The attributeis an exact match
-            } else {
-                isWin = false;
-                
-                // If the attribute is a complexity, provide directional feedback
-                if (key.contains("Complexity")) {
-                    evaluations.put(key, evaluateComplexity(guessVal, targetVal));
-                }
-                else {
-                    evaluations.put(key, "incorrect"); // Complete mismatch (Gray)
-                }
-            }
-        }
-
-        // Assuming you pass the human-readable name in the attributes map, 
-        // otherwise fallback to the raw ID.
-        String guessName = guessAttrs.getOrDefault("Name", guess.getGameId());
-
-        return new GuessResult(guessName, evaluations, guessAttrs, isWin);
-    }
-
-    /**
-     * Compares the guess complexity against the target to provide directional feedback.
-     */
-    private String evaluateComplexity(String guessVal, String targetVal) {
-        int guessRank = getRank(guessVal);
-        int targetRank = getRank(targetVal);
-
-        if (guessRank == -1 || targetRank == -1) {
-            return "incorrect"; // Unrecognized notation
-        }
-
-        // If the target has a LOWER rank index, it is faster/more efficient
-        if (targetRank < guessRank) {
-            return "faster";
-        } else {
-            return "slower";
-        }
+        // Attach the comparator to time and space complexity
+        comparators.put("Time Complexity", complexityComparator);
+        comparators.put("Space Complexity", complexityComparator);
+        
+        return comparators;
     }
 
     private int getRank(String complexity) {
