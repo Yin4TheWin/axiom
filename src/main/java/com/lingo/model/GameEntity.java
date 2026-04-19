@@ -85,6 +85,6 @@ public class GameEntity {
     }
 
     public void setGameType(int gameType) { this.gameType = gameType; }
-public void setGameId(String gameId) { this.gameId = gameId; }
-public void setAttributes(Map<String, String> attributes) { this.attributes = attributes; }
+    public void setGameId(String gameId) { this.gameId = gameId; }
+    public void setAttributes(Map<String, String> attributes) { this.attributes = attributes; }
 }
