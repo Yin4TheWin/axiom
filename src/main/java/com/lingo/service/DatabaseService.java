@@ -37,18 +37,4 @@ public interface DatabaseService {
      * @return the {@code GameEntity} representing today's puzzle target
      */
     GameEntity getDailyTarget();
-
-    /**
-     * Retrieves the "Puzzle of the Day" target for a specific game type.
-     * <p>
-     * All users receive the same puzzle target for a given day and game type,
-     * ensuring a consistent experience across all clients.
-     * </p>
-     * 
-     * @param gameType the type of game for which to retrieve the daily target
-     * @return the {@code GameEntity} representing today's puzzle target for the specified game type
-     * @throws IllegalArgumentException if gameType is not supported
-     * @see GameEntity
-     */
-    GameEntity getDailyTargetForGameType(int gameType);
 }

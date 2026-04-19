@@ -1,6 +1,7 @@
 package com.lingo.service;
 
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.concurrent.ExecutionException;
 
 import org.springframework.stereotype.Service;
@@ -49,37 +50,34 @@ public class FirestoreService implements DatabaseService {
 
     @Override
     public GameEntity getDailyTarget() {
-        // Use today's date as the document ID (e.g., "2026-04-10")
-        String today = getTodayString();
-        
         try {
-            DocumentSnapshot document = firestore.collection("daily_targets").document(today).get().get();
+            int index = getDateIndex();
+            DocumentSnapshot document = firestore.collection("daily_targets").document(String.valueOf(index)).get().get();
             
             if (document.exists()) {
                 // The daily_targets collection just holds a pointer to the real entity ID
                 String targetId = document.getString("targetId");
                 return getEntityById(targetId);
             } else {
-                throw new IllegalStateException("No daily puzzle has been configured for today: " + today);
+                throw new IllegalStateException("No daily puzzle has been configured for index: " + index);
             }
         } catch (InterruptedException | ExecutionException e) {
             throw new RuntimeException("Error fetching daily target from Firestore", e);
         }
     }
 
-    @Override
-    public GameEntity getDailyTargetForGameType(int gameType) {
-        String today = getTodayString();
-        try {
-            DocumentSnapshot document = firestore.collection("daily_targets_type_" + gameType).document(today).get().get();
-            
-            if (document.exists()) {
-                return getEntityById(document.getString("targetId"));
-            } else {
-                throw new IllegalStateException("No puzzle configured for game type " + gameType + " on " + today);
-            }
-        } catch (Exception e) {
-            throw new RuntimeException("Error fetching typed daily target", e);
-        }
+    private int getDateIndex() throws ExecutionException, InterruptedException {
+        LocalDate date = LocalDate.now();
+        LocalDate epoch = LocalDate.of(2020, 1, 1);
+        long daysSinceEpoch = ChronoUnit.DAYS.between(epoch, date);
+        
+        // Fetch collection size dynamically
+        int collectionSize = (int) firestore.collection("entities")
+            .limit(1)
+            .get()
+            .get()
+            .size();
+        
+        return (int) (daysSinceEpoch % (collectionSize > 0 ? collectionSize : 1));
     }
 }
